@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lua Vidal Papelaria Personalizada</title>
+<style>
+:root {
+  --rosa-choque: #ff1493;
+  --rosa-bebe: #ffe4ec;
+  --branco: #fff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background-color: var(--rosa-bebe);
+  background-image: url('flores-superior.png'), url('flores-inferior.png');
+  background-repeat: no-repeat, no-repeat;
+  background-position: top left, bottom right;
+  background-attachment: fixed;
+  color: #333;
+}
+
+header {
+  background-color: var(--rosa-choque);
+  color: var(--branco);
+  text-align: center;
+  padding: 20px;
+  font-size: 2rem;
+  font-weight: bold;
+  position: relative;
+}
+
+#icone-carrinho {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  background: var(--branco);
+  color: var(--rosa-choque);
+  padding: 8px 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+#icone-carrinho span {
+  background: var(--rosa-choque);
+  color: var(--branco);
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 0.8rem;
+  margin-left: 3px;
+}
+
+.carrossel {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.carrossel img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  position: absolute;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.carrossel img.ativo {
+  opacity: 1;
+}
+
+.catalogo {
+  padding: 20px;
+  text-align: center;
+}
+.catalogo h2 {
+  color: var(--rosa-choque);
+  margin-bottom: 15px;
+}
+.itens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+.item {
+  background: var(--branco);
+  border: 2px solid var(--rosa-choque);
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s;
+}
+.item:hover { transform: scale(1.05); }
+.item img {
+  width: 100%;
+  border-radius: 8px;
+}
+.item h3 { margin-top: 10px; color: var(--rosa-choque); }
+.item p { font-size: 0.9rem; color: #555; }
+.preco { color: var(--rosa-choque); font-weight: bold; margin-top: 8px; }
+.botao-carrinho {
+  margin-top: 10px;
+  background: var(--rosa-choque);
+  color: var(--branco);
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.botao-carrinho:hover { background: #e01380; }
+
+#carrinho {
+  position: fixed;
+  right: -400px;
+  top: 0;
+  width: 350px;
+  height: 100%;
+  background: var(--branco);
+  box-shadow: -2px 0 10px rgba(0,0,0,0.2);
+  transition: right 0.4s;
+  padding: 20px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#carrinho.ativo { right: 0; }
+
+#carrinho h3 {
+  color: var(--rosa-choque);
+  text-align: center;
+  margin-bottom: 10px;
+}
+#listaCarrinho {
+  flex: 1;
+  overflow-y: auto;
+}
+.item-carrinho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 6px;
+}
+.item-carrinho span {
+  color: #333;
+  font-size: 0.9rem;
+}
+.remover {
+  background: none;
+  border: none;
+  color: var(--rosa-choque);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+#botoes-carrinho {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+#total {
+  font-weight: bold;
+  color: var(--rosa-choque);
+  text-align: center;
+  margin: 10px 0;
+}
+#finalizar, #esvaziar {
+  background: var(--rosa-choque);
+  color: var(--branco);
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 48%;
+}
+#esvaziar {
+  background: #ff6699;
+}
+#fecharCarrinho {
+  background: none;
+  border: none;
+  color: var(--rosa-choque);
+  font-size: 1.5rem;
+  cursor: pointer;
+  align-self: flex-end;
+}
+
+footer {
+  background-color: var(--rosa-choque);
+  color: var(--branco);
+  text-align: center;
+  padding: 10px;
+  margin-top: 30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  Lua Vidal Papelaria Personalizada
+  <div id="icone-carrinho" onclick="toggleCarrinho()">🛒 <span id="contador">0</span></div>
+</header>
+
+<section class="carrossel">
+  <img src="flyer1.jpg" class="ativo" alt="Promoção 1">
+  <img src="flyer2.jpg" alt="Promoção 2">
+  <img src="flyer3.jpg" alt="Promoção 3">
+</section>
+
+<section class="catalogo">
+  <h2>Catálogo de Produtos</h2>
+  <div class="itens">
+    <div class="item">
+      <img src="caderno.jpg" alt="Caderno">
+      <h3>Caderno Floral</h3>
+      <p>Caderno com 100 folhas e capa dura floral.</p>
+      <div class="preco">R$ 29,90</div>
+      <button class="botao-carrinho" onclick="adicionarCarrinho('Caderno Floral', 29.90)">Adicionar ao Carrinho</button>
+    </div>
+    <div class="item">
+      <img src="caneta.jpg" alt="Caneta">
+      <h3>Caneta Rosa</h3>
+      <p>Caneta esferográfica rosa com tinta azul.</p>
+      <div class="preco">R$ 4,90</div>
+      <button class="botao-carrinho" onclick="adicionarCarrinho('Caneta Rosa', 4.90)">Adicionar ao Carrinho</button>
+    </div>
+    <div class="item">
+      <img src="agenda.jpg" alt="Agenda">
+      <h3>Agenda 2025</h3>
+      <p>Agenda personalizada com capa floral.</p>
+      <div class="preco">R$ 39,90</div>
+      <button class="botao-carrinho" onclick="adicionarCarrinho('Agenda 2025', 39.90)">Adicionar ao Carrinho</button>
+    </div>
+  </div>
+</section>
+
+<div id="carrinho">
+  <button id="fecharCarrinho" onclick="toggleCarrinho()">&times;</button>
+  <h3>Seu Carrinho</h3>
+  <div id="listaCarrinho"></div>
+  <div id="total">Total: R$ 0,00</div>
+  <div id="botoes-carrinho">
+    <button id="esvaziar" onclick="esvaziarCarrinho()">🗑️ Esvaziar</button>
+    <button id="finalizar" onclick="finalizarPedido()">Finalizar</button>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 Lua Vidal Papelaria Personalizada | Todos os direitos reservados.
+</footer>
+
+<script>
+const imagens = document.querySelectorAll('.carrossel img');
+let index = 0;
+setInterval(() => {
+  imagens[index].classList.remove('ativo');
+  index = (index + 1) % imagens.length;
+  imagens[index].classList.add('ativo');
+}, 3000);
+
+let carrinho = [];
+
+function adicionarCarrinho(produto, preco) {
+  const itemExistente = carrinho.find(i => i.nome === produto);
+  if (itemExistente) {
+    itemExistente.qtd++;
+  } else {
+    carrinho.push({ nome: produto, preco: preco, qtd: 1 });
+  }
+  atualizarCarrinho();
+}
+
+function removerItem(produto) {
+  const index = carrinho.findIndex(i => i.nome === produto);
+  if (index !== -1) {
+    if (carrinho[index].qtd > 1) {
+      carrinho[index].qtd--;
+    } else {
+      carrinho.splice(index, 1);
+    }
+  }
+  atualizarCarrinho();
+}
+
+function esvaziarCarrinho() {
+  if (carrinho.length === 0) return;
+  if (confirm("Deseja realmente esvaziar o carrinho?")) {
+    carrinho = [];
+    atualizarCarrinho();
+  }
+}
+
+function atualizarCarrinho() {
+  const lista = document.getElementById('listaCarrinho');
+  const contador = document.getElementById('contador');
+  const total = document.getElementById('total');
+  lista.innerHTML = '';
+  let soma = 0;
+  carrinho.forEach(item => {
+    soma += item.preco * item.qtd;
+    const div = document.createElement('div');
+    div.classList.add('item-carrinho');
+    div.innerHTML = `
+      <span>${item.nome} (x${item.qtd})</span>
+      <span>
+        R$ ${(item.preco * item.qtd).toFixed(2)} 
+        <button class="remover" onclick="removerItem('${item.nome}')">❌</button>
+      </span>
+    `;
+    lista.appendChild(div);
+  });
+  total.textContent = `Total: R$ ${soma.toFixed(2)}`;
+  contador.textContent = carrinho.reduce((acc, item) => acc + item.qtd, 0);
+}
+
+function toggleCarrinho() {
+  document.getElementById('carrinho').classList.toggle('ativo');
+}
+
+function finalizarPedido() {
+  if (carrinho.length === 0) {
+    alert('Seu carrinho está vazio!');
+    return;
+  }
+  let msg = 'Olá, gostaria de fazer o seguinte pedido:%0A';
+  carrinho.forEach(item => {
+    msg += `- ${item.nome} (x${item.qtd}) - R$ ${(item.preco * item.qtd).toFixed(2)}%0A`;
+  });
+  const total = carrinho.reduce((acc, item) => acc + item.preco * item.qtd, 0);
+  msg += `%0ATotal: R$ ${total.toFixed(2)}%0AObrigado(a)! 💖`;
+  const numero = '5571992892212';
+  const url = `https://wa.me/${numero}?text=${msg}`;
+  window.open(url, '_blank');
+}
+</script>
+</body>
+</html>
